@@ -37,6 +37,11 @@ chrome.commands.onCommand.addListener(async (command) => {
 });
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (sender?.id && chrome?.runtime?.id && sender.id !== chrome.runtime.id) {
+    sendResponse({ success: false, error: 'Unauthorized message sender' });
+    return false;
+  }
+
   if (message.action === 'FORGE_PROMPT') {
     (async () => {
       try {

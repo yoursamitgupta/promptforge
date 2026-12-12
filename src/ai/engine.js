@@ -212,10 +212,28 @@ async function callOpenAICompatibleAPI({ endpoint, apiKey, model, rawThought, sy
 }
 
 /**
+ * Validate that an Ollama endpoint targets a local loopback origin.
+ */
+export function validateLocalOllamaEndpoint(endpoint) {
+  let parsed;
+  try {
+    parsed = new URL(endpoint);
+  } catch {
+    throw new Error('Invalid Ollama endpoint URL.');
+  }
+  const allowedHosts = new Set(['localhost', '127.0.0.1', '[::1]']);
+  if (!['http:', 'https:'].includes(parsed.protocol) || !allowedHosts.has(parsed.hostname)) {
+    throw new Error(`Blocked non-local Ollama endpoint host: ${parsed.hostname}`);
+  }
+  return parsed.toString();
+}
+
+/**
  * Localhost Ollama API
  */
 async function callOllama(rawThought, systemPrompt, endpoint, model) {
-  const res = await fetch(endpoint, {
+  const safeEndpoint = validateLocalOllamaEndpoint(endpoint);
+  const res = await fetch(safeEndpoint, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
