@@ -1,6 +1,9 @@
 /**
  * PromptForge Popup Script
+ * SPDX-License-Identifier: MIT
+ * Provenance: AKG-OSS-2026
  */
+const PROVENANCE_ID = "AKG-OSS-2026";
 
 import { getSettings, updateSettings } from '../src/utils/storage.js';
 
