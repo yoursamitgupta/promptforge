@@ -5,36 +5,35 @@
 <h1 align="center">PromptForge</h1>
 
 <p align="center">
-  <strong>The Open-Source Prompt Engineering Layer for Claude, Copilot, ChatGPT & Gemini.</strong><br>
-  <em>Turn casual human thoughts into high-leverage super-prompts — directly inside your AI chatbox.</em>
+  <strong>Stop paying a 4-turn correction tax on every casual AI chat.</strong><br>
+  <em>Zero-build, offline-first Manifest V3 prompt optimizer for Claude, ChatGPT, Copilot, Perplexity & Gemini.</em>
 </p>
 
 <p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-blue.svg" alt="License: Apache 2.0"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT"></a>
   <a href="manifest.json"><img src="https://img.shields.io/badge/Manifest-V3-success.svg" alt="Manifest V3 Ready"></a>
   <a href="#-privacy--zero-telemetry"><img src="https://img.shields.io/badge/Privacy-100%25%20Local%20%7C%20Zero%20Telemetry-purple.svg" alt="100% Private"></a>
   <a href="CONTRIBUTING.md"><img src="https://img.shields.io/badge/PRs-welcome-brightgreen.svg" alt="PRs Welcome"></a>
-  <img src="https://img.shields.io/badge/Compatibility-Claude%20%7C%20Copilot%20%7C%20ChatGPT%20%7C%20Gemini-orange.svg" alt="Universal Compatibility">
+  <img src="https://img.shields.io/badge/Compatibility-Claude%20%7C%20Copilot%20%7C%20ChatGPT%20%7C%20Perplexity%20%7C%20Gemini-orange.svg" alt="Universal Compatibility">
 </p>
 
 ---
 
 ## 💥 The Problem: The "Casual Prompt" Token Tax
 
-When people interact with state-of-the-art LLMs, **over 85% of queries are vague, informal, and context-deficient**:
+You already know how this goes. You type a quick one-liner into an LLM:
 > *"Write a python function to scrape a site"*
 
-This casual input triggers what prompt researchers call **"Conversational Drift"**:
-1. The AI guesses your libraries, error handling, rate limiting, and output style.
-2. The initial answer is incomplete or misses your unspoken requirements.
-3. You spend **3 to 5 corrective back-and-forth turns**:
+And because **over 85% of casual queries leave out libraries, constraints, and output format**, you immediately trigger **"Conversational Drift"**:
+1. The model guesses Selenium instead of Playwright, skips retry logic, and writes a three-paragraph lecture you didn't ask for.
+2. You burn **3 to 5 corrective turns** steering it back on track:
    - *"No, use Playwright, not Selenium."*
    - *"Add error handling for 429 status codes."*
    - *"Don't explain anything, just output the typed code."*
 
 ### 📉 The Hidden Token Math
 
-In modern conversational models, **the full chat transcript is re-sent with every subsequent turn**:
+In chat UIs, **the full conversation history is re-sent on every single turn**—so fixing a vague prompt costs quadratically more than getting it right on turn one:
 
 | Turn | What gets sent to the model | Token Cost (Est.) | Result Quality |
 | :--- | :--- | :--- | :--- |
@@ -46,31 +45,31 @@ In modern conversational models, **the full chat transcript is re-sent with ever
 
 ### ⚡ The PromptForge Way (1-Turn Precision)
 
-With **PromptForge**, your rough thought is structured into an explicit prompt **before** it touches the model:
+With **PromptForge**, hit `Alt + P` inside the chat box to structure your rough thought into a crisp, constraint-complete prompt **before** it ever hits the model:
 
-```
+```text
 [Raw Thought] ──> ✨ PromptForge (Alt + P) ──> [1-Turn Precision Prompt] ──> 🎯 Perfect First-Turn Answer
 ```
 
 - **Session Consumption:** ~250 tokens input + 800 tokens output = **~1,050 tokens total**.
-- **Net Efficiency:** **~83% token reduction**, zero conversational drift, and instant results.
+- **Net Efficiency:** **~83% token reduction** (estimated on a 4-turn correction loop), zero conversational drift, and first-turn answers you can actually paste into your editor.
 
 ---
 
 ## 🎯 Supported Platforms
 
-PromptForge seamlessly detects active inputs and attaches to:
+PromptForge detects active chat editors via DOM observers and attaches directly to:
 - 🟣 **Claude.ai** (`div.ProseMirror`, fieldsets)
-- 🟢 **ChatGPT** (chatgpt.com & chat.openai.com)
-- 🔵 **Microsoft Copilot** (copilot.microsoft.com)
-- 🟡 **Perplexity.ai** (perplexity.ai)
-- 🔴 **Google Gemini** (gemini.google.com)
+- 🟢 **ChatGPT** (`chatgpt.com` & `chat.openai.com`)
+- 🔵 **Microsoft Copilot** (`copilot.microsoft.com`)
+- 🟡 **Perplexity.ai** (`perplexity.ai`)
+- 🔴 **Google Gemini** (`gemini.google.com`)
 
 ---
 
 ## 💎 Core Architecture & Frameworks
 
-PromptForge incorporates established prompt engineering methodologies directly into your workflow:
+Runs **100% offline by default** via deterministic heuristics—or optionally routes through Chrome Built-in AI, local Ollama, or your own cloud API key:
 
 ```mermaid
 flowchart TD
@@ -108,11 +107,11 @@ flowchart TD
 
 ## 🚀 Quickstart (Install in 30 Seconds)
 
-PromptForge is built using modern Manifest V3 standards with **zero build tooling required**:
+Plain Manifest V3 JavaScript with **zero build step, zero bundler, and zero npm install**:
 
 1. **Clone this repository:**
    ```bash
-   git clone https://github.com/your-username/promptforge.git
+   git clone https://github.com/yoursamitgupta/promptforge.git
    cd promptforge
    ```
 2. **Open Extensions in Chrome:**
@@ -131,14 +130,14 @@ PromptForge is built using modern Manifest V3 standards with **zero build toolin
 ## 🔒 Privacy & Zero Telemetry
 
 - **100% Offline by Default:** The default Algorithmic Heuristics engine runs completely inside your browser process. No requests are sent over the network.
-- **BYOK (Bring Your Own Key):** If you configure cloud providers (Gemini, Claude, OpenAI, Groq), API calls are dispatched directly from your browser to the respective official endpoints.
+- **BYOK (Bring Your Own Key):** If you configure cloud providers (Gemini, Claude, OpenAI, Groq, DeepSeek), API calls are dispatched directly from your browser to the respective official endpoints.
 - **Zero Third-Party Telemetry:** No analytics scripts, no tracking pixels, no telemetry databases.
 
 ---
 
 ## 📂 Repository Layout
 
-```
+```text
 promptforge/
 ├── .github/
 │   ├── workflows/ci.yml       # Automated Manifest & Code Integrity CI
@@ -161,7 +160,7 @@ promptforge/
 │   └── options.css
 └── src/
     ├── ai/
-    │   ├── engine.js          # Multi-provider dispatcher (Gemini, Anthropic, OpenAI, Groq, Ollama)
+    │   ├── engine.js          # Multi-provider dispatcher (Gemini, Anthropic, OpenAI, Groq, DeepSeek, Ollama)
     │   └── prompts.js         # Meta-prompt definitions & offline heuristic engines
     ├── templates/
     │   └── catalog.js         # Framework definitions (CREATE, BLUF, Staff Eng)
@@ -184,14 +183,15 @@ promptforge/
 
 ---
 
-## 🤝 Contributing
+## 🤝 Governance & Contributing
 
-Contributions are what make the open-source community an incredible space to innovate!
-
-Please review [CONTRIBUTING.md](CONTRIBUTING.md) for local development setup, code conventions, and pull request guidelines.
+- [ARCHITECTURE.md](ARCHITECTURE.md) — System flow and deterministic execution model
+- [SECURITY.md](SECURITY.md) — Privacy model and security disclosure policy
+- [CONTRIBUTING.md](CONTRIBUTING.md) — Local development setup, code conventions, and pull request guidelines
+- [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) — Community standards
 
 ---
 
 ## 📄 License
 
-PromptForge is licensed under the **Apache License, Version 2.0**. See the [LICENSE](LICENSE) file for complete details.
+PromptForge is licensed under the **MIT License**. See the [LICENSE](LICENSE) file for complete details.
