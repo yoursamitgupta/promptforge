@@ -80,11 +80,24 @@ export async function dispatchPromptRefinement({ rawThought, framework = 'balanc
     });
   }
 
-  // 8. Ollama Localhost
+  // 8. Ollama Localhost / LAN / Tailscale
   if (provider === 'ollama') {
     const endpoint = settings.ollamaEndpoint || 'http://localhost:11434/api/generate';
     const model = settings.ollamaModel || 'llama3';
     return await callOllama(rawThought, systemPrompt, endpoint, model);
+  }
+
+  // 9. LocalFoundry (OpenAI-compatible On-Premises Cluster)
+  if (provider === 'localfoundry') {
+    const endpoint =
+      settings.localfoundryEndpoint ||
+      (typeof process !== 'undefined' && process.env?.LOCALFOUNDRY_URL) ||
+      'http://127.0.0.1:8090/v1/chat/completions';
+    const model =
+      settings.localfoundryModel ||
+      (typeof process !== 'undefined' && process.env?.LOCALFOUNDRY_MODEL) ||
+      'qwen2.5:3b';
+    return await callLocalFoundry(rawThought, systemPrompt, endpoint, model);
   }
 
   // Fallback
@@ -212,7 +225,8 @@ async function callOpenAICompatibleAPI({ endpoint, apiKey, model, rawThought, sy
 }
 
 /**
- * Validate that an Ollama endpoint targets a local loopback origin.
+ * Validate that a local Ollama/LocalFoundry endpoint targets strictly on-premises hosts
+ * (loopback, RFC1918 LAN, or Tailscale CGNAT 100.64.0.0/10).
  */
 export function validateLocalOllamaEndpoint(endpoint) {
   let parsed;
@@ -221,11 +235,50 @@ export function validateLocalOllamaEndpoint(endpoint) {
   } catch {
     throw new Error('Invalid Ollama endpoint URL.');
   }
-  const allowedHosts = new Set(['localhost', '127.0.0.1', '[::1]']);
-  if (!['http:', 'https:'].includes(parsed.protocol) || !allowedHosts.has(parsed.hostname)) {
+  const h = parsed.hostname.toLowerCase();
+  const isLoopback = h === 'localhost' || h === '127.0.0.1' || h === '[::1]';
+  const isLocalTld = h.endsWith('.local') || h.endsWith('.ts.net');
+  const isPrivateV4 =
+    /^10\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(h) ||
+    /^192\.168\.\d{1,3}\.\d{1,3}$/.test(h) ||
+    /^172\.(1[6-9]|2\d|3[0-1])\.\d{1,3}\.\d{1,3}$/.test(h) ||
+    /^100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.\d{1,3}\.\d{1,3}$/.test(h);
+
+  if (!['http:', 'https:'].includes(parsed.protocol) || !(isLoopback || isLocalTld || isPrivateV4)) {
     throw new Error(`Blocked non-local Ollama endpoint host: ${parsed.hostname}`);
   }
   return parsed.toString();
+}
+
+/**
+ * LocalFoundry OpenAI-compatible On-Premises API
+ */
+async function callLocalFoundry(rawThought, systemPrompt, endpoint, model) {
+  const safeEndpoint = validateLocalOllamaEndpoint(endpoint);
+  const res = await fetch(safeEndpoint, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-forge-vce': 'off'
+    },
+    body: JSON.stringify({
+      model,
+      temperature: 0.25,
+      max_tokens: 512,
+      messages: [
+        { role: 'system', content: systemPrompt },
+        { role: 'user', content: `Human's rough thought:\n"${rawThought}"\n\nForge the optimal prompt now:` }
+      ]
+    })
+  });
+  if (!res.ok) {
+    throw new Error(`LocalFoundry returned HTTP ${res.status} at ${safeEndpoint}`);
+  }
+  const data = await res.json();
+  const msg = data.choices?.[0]?.message || {};
+  const text = (msg.content || msg.reasoning || '').trim();
+  if (!text) throw new Error('No content returned from LocalFoundry.');
+  return text;
 }
 
 /**

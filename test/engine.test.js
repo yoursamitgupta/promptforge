@@ -47,4 +47,27 @@ describe('PromptForge origin safety guard', () => {
       globalThis.fetch = origFetch;
     }
   });
+
+  it('supports LocalFoundry provider on Tailscale CGNAT (100.64.0.10)', async () => {
+    const origFetch = globalThis.fetch;
+    globalThis.fetch = async () =>
+      new Response(JSON.stringify({ choices: [{ message: { content: 'Structured LocalFoundry prompt' } }] }), {
+        status: 200,
+      });
+
+    try {
+      const out = await dispatchPromptRefinement({
+        rawThought: 'write python script to parse csv',
+        framework: 'code',
+        settings: {
+          provider: 'localfoundry',
+          localfoundryEndpoint: 'http://100.64.0.10:8090/v1/chat/completions',
+          localfoundryModel: 'qwen2.5:3b',
+        },
+      });
+      assert.equal(out, 'Structured LocalFoundry prompt');
+    } finally {
+      globalThis.fetch = origFetch;
+    }
+  });
 });
