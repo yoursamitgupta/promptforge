@@ -34,7 +34,7 @@ jobs:
 
       - name: Upload Zip to Release Assets
         if: github.event_name == 'release'
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           files: "promptforge-v${{ steps.get_version.outputs.version }}.zip"
         env:
